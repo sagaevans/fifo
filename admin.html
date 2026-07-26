@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Master Data — FIFO Ledger</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("fifo_theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();</script>
+</head>
+<body>
+<div class="shell">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">FL</div>
+      <div>
+        <div class="brand-title">FIFO Ledger</div>
+        <div class="brand-sub">Persediaan &amp; valuasi lokal — tanpa server</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <nav class="nav-tabs">
+        <a href="admin.html" class="active">Master Data</a>
+        <a href="masuk.html">Saldo Masuk</a>
+        <a href="index.html">Kalkulator</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" title="Ganti mode terang/gelap">🌙</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <span class="panel-eyebrow">Riwayat &middot; localStorage</span>
+        <h2>Master Data Barang Masuk</h2>
+        <p class="panel-desc">
+          Ini adalah tampilan database — bukan form input. Baris baru masuk otomatis dari
+          halaman <b>Saldo Masuk</b>. Di sini kamu hanya bisa <b>mengoreksi (edit sel)</b> atau
+          <b>menghapus</b> baris yang sudah ada. Kolom <b>Rp/Kg dihitung otomatis</b>
+          (Rupiah ÷ Kg) — kalau kamu edit Kg atau Rupiah, Rp/Kg ikut diperbarui sendiri.
+        </p>
+      </div>
+      <div class="panel-actions">
+        <button class="btn" id="btnDownloadJSON">⬇ Backup JSON</button>
+        <button class="btn" id="btnExportExcel">⬇ Export Excel</button>
+        <button class="btn" id="btnImportJSON">⬆ Import JSON</button>
+        <input type="file" id="fileImport" accept="application/json">
+        <button class="btn btn-danger" id="btnClearAll">Hapus Semua</button>
+        <button class="btn btn-primary" id="btnSave">Simpan ke Local Storage</button>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Baris</div>
+        <div class="stat-value" id="statRows">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Kg</div>
+        <div class="stat-value" id="statKg">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Rupiah</div>
+        <div class="stat-value" id="statRupiah">Rp 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Status</div>
+        <div class="stat-value positive" id="statStatus">Tersimpan</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <span class="period-label">Filter</span>
+      <select id="filterPeriode">
+        <option value="">Semua Periode</option>
+      </select>
+      <input type="text" id="filterKode" placeholder="Cari Kode…">
+      <input type="text" id="filterDeskripsi" placeholder="Cari Deskripsi…">
+      <button class="btn btn-sm" id="btnResetFilter">Reset</button>
+      <span class="filter-count" id="filterCount"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table id="masterTable">
+        <thead>
+          <tr>
+            <th style="width:100px">Tgl</th>
+            <th>Kode</th>
+            <th>Deskripsi</th>
+            <th style="width:90px">Ljr</th>
+            <th style="width:110px">Kg</th>
+            <th style="width:130px">Rupiah</th>
+            <th style="width:100px">Rp/Kg</th>
+            <th class="col-actions"></th>
+          </tr>
+        </thead>
+        <tbody id="masterTbody"></tbody>
+        <tfoot id="masterTfoot"></tfoot>
+      </table>
+    </div>
+
+    <div class="hint">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      Kolom Tgl memakai format <b>YYYY-MM-DD</b> (otomatis dirapikan). Data hanya tersimpan di browser ini — gunakan Backup JSON secara berkala.
+    </div>
+  </div>
+
+  <footer class="hint">Semua data diproses &amp; disimpan lokal di perangkat Anda. Tidak ada data yang dikirim ke server manapun.</footer>
+</div>
+
+<script src="utils.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

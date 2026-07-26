@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saldo Masuk — FIFO Ledger</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("fifo_theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();</script>
+</head>
+<body>
+<div class="shell">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">FL</div>
+      <div>
+        <div class="brand-title">FIFO Ledger</div>
+        <div class="brand-sub">Persediaan &amp; valuasi lokal — tanpa server</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <nav class="nav-tabs">
+        <a href="admin.html">Master Data</a>
+        <a href="masuk.html" class="active">Saldo Masuk</a>
+        <a href="index.html">Kalkulator</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" title="Ganti mode terang/gelap">🌙</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <span class="panel-eyebrow">Input &middot; bulan berjalan</span>
+        <h2>Saldo Masuk Bulan Ini</h2>
+        <p class="panel-desc">
+          Input barang masuk bulan berjalan di sini. Tempel dari Excel dengan <b>Ctrl+V</b>
+          (5 kolom: Tgl, Kode, Deskripsi, Ljr, Kg, Rupiah — kolom <b>Rp/Kg dihitung otomatis</b>
+          dari Rupiah ÷ Kg, tidak perlu diisi manual). <b>Semua kolom wajib diisi</b> — baris
+          yang belum lengkap (ditandai kuning) akan ditolak saat disimpan. Saat disimpan, setiap
+          baris juga dicek dulu ke Master Data — jika kombinasi <b>Kode + Tanggal</b> sudah
+          pernah ada, baris tersebut ditolak (ditandai merah).
+        </p>
+      </div>
+      <div class="panel-actions">
+        <button class="btn" id="btnAddRow">+ Baris</button>
+        <button class="btn btn-danger" id="btnClearForm">Kosongkan</button>
+        <button class="btn btn-primary" id="btnSubmit">✓ Simpan ke Master Data</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="masukTable">
+        <thead>
+          <tr>
+            <th style="width:100px">Tgl</th><th>Kode</th><th>Deskripsi</th>
+            <th style="width:90px">Ljr</th><th style="width:110px">Kg</th>
+            <th style="width:130px">Rupiah</th><th style="width:100px">Rp/Kg</th>
+            <th class="col-actions"></th>
+          </tr>
+        </thead>
+        <tbody id="masukTbody"></tbody>
+        <tfoot id="masukTfoot"></tfoot>
+      </table>
+    </div>
+
+    <div class="hint">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      Master Data saat ini berisi <b id="masterCount">0</b> baris riwayat.
+    </div>
+  </div>
+
+  <footer class="hint">Semua perhitungan berjalan sepenuhnya di browser Anda. Tidak ada data yang dikirim ke server manapun.</footer>
+</div>
+
+<script src="utils.js"></script>
+<script src="masuk.js"></script>
+</body>
+</html>

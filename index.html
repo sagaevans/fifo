@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator FIFO — FIFO Ledger</title>
+<link rel="stylesheet" href="style.css">
+<script>(function(){var t=localStorage.getItem("fifo_theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();</script>
+</head>
+<body>
+<div class="shell">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">FL</div>
+      <div>
+        <div class="brand-title">FIFO Ledger</div>
+        <div class="brand-sub">Persediaan &amp; valuasi lokal — tanpa server</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <nav class="nav-tabs">
+        <a href="admin.html">Master Data</a>
+        <a href="masuk.html">Saldo Masuk</a>
+        <a href="index.html" class="active">Kalkulator</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" title="Ganti mode terang/gelap">🌙</button>
+    </div>
+  </div>
+
+  <!-- Saldo Akhir Persediaan (Target) -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <span class="panel-eyebrow">Input</span>
+        <h2>Saldo Akhir Persediaan</h2>
+        <p class="panel-desc">Pilih Bulan &amp; Tahun periode target dulu, baru tempel data dari Excel (5 kolom: Kode, Deskripsi, Ljr, Kg, Rupiah — kolom <b>Rp/Kg dihitung otomatis</b>). Semua baris di tabel ini otomatis memakai periode yang sama. <b>Semua kolom wajib diisi</b> — baris yang belum lengkap (ditandai kuning) akan ditolak saat Generate.</p>
+      </div>
+      <div class="panel-actions">
+        <button class="btn" data-add="t1">+ Baris</button>
+        <button class="btn btn-danger" data-clear="t1">Kosongkan</button>
+      </div>
+    </div>
+
+    <div class="period-picker">
+      <span class="period-label">Periode Target</span>
+      <select id="periodBulan">
+        <option value="01">Januari</option>
+        <option value="02">Februari</option>
+        <option value="03">Maret</option>
+        <option value="04">April</option>
+        <option value="05">Mei</option>
+        <option value="06">Juni</option>
+        <option value="07">Juli</option>
+        <option value="08">Agustus</option>
+        <option value="09">September</option>
+        <option value="10">Oktober</option>
+        <option value="11">November</option>
+        <option value="12">Desember</option>
+      </select>
+      <input type="number" id="periodTahun" min="2000" max="2050" value="2026">
+    </div>
+
+    <div class="table-wrap">
+      <table id="table1">
+        <thead>
+          <tr>
+            <th>Kode</th><th>Deskripsi</th>
+            <th style="width:90px">Ljr</th><th style="width:110px">Kg</th>
+            <th style="width:130px">Rupiah</th><th style="width:100px">Rp/Kg</th>
+            <th class="col-actions"></th>
+          </tr>
+        </thead>
+        <tbody id="tbody1"></tbody>
+        <tfoot id="tfoot1"></tfoot>
+      </table>
+    </div>
+
+    <div class="hint">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      Master Data saat ini berisi <b id="masterCount">0</b> baris riwayat stok (kelola di halaman Master Data, tambah stok baru di halaman Saldo Masuk).
+    </div>
+  </div>
+
+  <!-- Generate -->
+  <div class="panel" style="text-align:center; padding:26px;">
+    <button class="btn btn-primary" id="btnGenerate" style="font-size:14px; padding:12px 28px;">
+      ⚙ Generate FIFO
+    </button>
+    <p class="panel-desc" style="margin:10px auto 0; text-align:center;">
+      Menarik stok dari Master Data yang tanggalnya ≤ periode target, terbaru → terlama, sampai kebutuhan tiap Kode terpenuhi.
+      Tidak ada pembulatan selama proses berlangsung.
+    </p>
+  </div>
+
+  <!-- Hasil -->
+  <div class="panel" id="resultPanel" style="display:none;">
+    <div class="panel-head">
+      <div>
+        <span class="panel-eyebrow">Hasil</span>
+        <h2>Rincian Alokasi FIFO</h2>
+        <p class="panel-desc">Setiap baris adalah pecahan batch yang dialokasikan ke target. Ljr dihitung proporsional memakai kepadatan (Kg÷Ljr) target itu sendiri, Rupiah = Kg × Rp/Kg batch asal.</p>
+      </div>
+      <div class="panel-actions">
+        <button class="btn btn-primary" id="btnExport">⬇ Export Excel</button>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-label">Baris Alokasi</div><div class="stat-value" id="rTotalRows">0</div></div>
+      <div class="stat-card"><div class="stat-label">Total Kg Terpenuhi</div><div class="stat-value" id="rTotalKg">0</div></div>
+      <div class="stat-card"><div class="stat-label">Total Rupiah</div><div class="stat-value" id="rTotalRp">Rp 0</div></div>
+      <div class="stat-card"><div class="stat-label">Kekurangan Stok</div><div class="stat-value" id="rShortage">0</div></div>
+    </div>
+
+    <div id="shortageBox"></div>
+
+    <div class="table-wrap" style="max-height:600px;">
+      <table id="resultTable">
+        <thead>
+          <tr>
+            <th style="width:100px">Tgl Batch</th><th>Kode</th><th>Deskripsi</th>
+            <th style="width:130px">Ljr (pro-rata)</th><th style="width:140px">Kg</th>
+            <th style="width:150px">Rupiah</th><th style="width:110px">Rp/Kg</th>
+            <th>Untuk Target</th>
+          </tr>
+        </thead>
+        <tbody id="resultTbody"></tbody>
+        <tfoot id="resultTfoot"></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <footer class="hint">Semua perhitungan berjalan sepenuhnya di browser Anda. Tidak ada data yang dikirim ke server manapun.</footer>
+</div>
+
+<script src="utils.js"></script>
+<script src="index.js"></script>
+</body>
+</html>

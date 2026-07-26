@@ -1,0 +1,494 @@
+/* ============================================================
+   FIFO Ledger — shared design tokens & components
+   Aesthetic: warehouse stock-card / ledger book, dark graphite
+   with amber inventory-tag accents. Tabular numerals throughout
+   so Kg / Rupiah columns stay readable at scale. Punya mode
+   terang juga (lihat blok :root[data-theme="light"]).
+   ============================================================ */
+
+/* Catatan: font Google (Sora/Inter/JetBrains Mono) sengaja TIDAK di-@import
+   agar halaman tidak punya dependency jaringan sama sekali — aplikasi ini
+   harus bisa dibuka 100% offline. Font-stack di bawah sudah punya fallback
+   system-font yang rapi (Segoe UI / San Francisco / dst), tabular-nums tetap
+   berjalan karena itu fitur font-variant, bukan fitur font tertentu. */
+
+:root{
+  --bg: #12161d;
+  --surface: #181e27;
+  --surface-2: #1f2631;
+  --surface-3: #262f3d;
+  --border: #2a3140;
+  --border-soft: #232a37;
+
+  --text: #e7eaf0;
+  --text-dim: #8892a4;
+  --text-faint: #5b6376;
+
+  --accent: #e8a33d;       /* amber tag — "current intake" */
+  --accent-soft: #3a2f1c;
+  --accent-line: #b97f2b;
+
+  --slate-tag: #6f8bd4;    /* cool blue — "master / history" */
+  --slate-soft: #1e2740;
+
+  --positive: #52b788;
+  --positive-soft: #17281f;
+  --danger: #e0575b;
+  --danger-soft: #2c1a1c;
+
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 14px;
+
+  --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+
+  color-scheme: dark;
+}
+
+/* ---------- Mode terang ---------- */
+:root[data-theme="light"]{
+  --bg: #f3f4f7;
+  --surface: #ffffff;
+  --surface-2: #f5f6f9;
+  --surface-3: #e9ebf1;
+  --border: #dbdfe7;
+  --border-soft: #e5e8ee;
+
+  --text: #1c212b;
+  --text-dim: #5c6577;
+  --text-faint: #8991a3;
+
+  --accent: #b97f2b;
+  --accent-soft: #fbead2;
+  --accent-line: #96641f;
+
+  --slate-tag: #3f5aa8;
+  --slate-soft: #e6ebff;
+
+  --positive: #1f8a58;
+  --positive-soft: #e0f5ea;
+  --danger: #c8383d;
+  --danger-soft: #fbe2e3;
+
+  color-scheme: light;
+}
+:root[data-theme="light"] body{
+  background-image:
+    radial-gradient(circle at 12% -10%, rgba(232,163,61,0.10), transparent 40%),
+    radial-gradient(circle at 88% 0%, rgba(111,139,212,0.08), transparent 35%);
+}
+:root[data-theme="light"] ::selection{ background: var(--accent-soft); color: var(--accent-line); }
+:root[data-theme="light"] .brand-mark{ color:#fff; }
+:root[data-theme="light"] .btn-primary{ color:#fff; }
+
+*{ box-sizing: border-box; }
+
+html, body{
+  margin:0; padding:0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body{
+  background-image:
+    radial-gradient(circle at 12% -10%, rgba(232,163,61,0.06), transparent 40%),
+    radial-gradient(circle at 88% 0%, rgba(111,139,212,0.05), transparent 35%);
+  min-height: 100vh;
+}
+
+h1,h2,h3{ font-family: var(--font-display); margin:0; letter-spacing:-0.01em; }
+
+::selection{ background: var(--accent-soft); color: var(--accent); }
+
+a{ color: var(--accent); }
+
+/* ---------- shell / layout ---------- */
+
+.shell{
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 28px 80px;
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom: 26px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.brand-mark{
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(155deg, var(--accent) 0%, var(--accent-line) 100%);
+  display:flex; align-items:center; justify-content:center;
+  font-family: var(--font-mono); font-weight:700; font-size:14px; color:#20140a;
+  flex-shrink:0;
+}
+
+.brand-title{ font-family: var(--font-display); font-weight:700; font-size:17px; }
+.brand-sub{ font-size:12px; color: var(--text-dim); margin-top:1px; }
+
+.topbar-right{ display:flex; align-items:center; gap:0; }
+
+.nav-tabs{
+  display:flex; gap:6px;
+  background: var(--surface);
+  border:1px solid var(--border-soft);
+  padding:4px;
+  border-radius: 10px;
+}
+.nav-tabs a{
+  text-decoration:none;
+  color: var(--text-dim);
+  font-size:13px;
+  font-weight:600;
+  padding:8px 16px;
+  border-radius: 7px;
+  transition: background .15s ease, color .15s ease;
+}
+.nav-tabs a:hover{ color: var(--text); }
+.nav-tabs a.active{ background: var(--surface-3); color: var(--accent); }
+
+.theme-toggle{
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+  display:flex; align-items:center; justify-content:center;
+  margin-left: 10px;
+  flex-shrink: 0;
+  transition: background .15s ease, border-color .15s ease;
+}
+.theme-toggle:hover{ background: var(--surface-2); border-color: var(--text-faint); }
+
+/* ---------- panels ---------- */
+
+.panel{
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 22px 22px 24px;
+  margin-bottom: 22px;
+}
+
+.panel-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:16px;
+  flex-wrap: wrap;
+}
+
+.panel-head h2{
+  font-size:16px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+
+.panel-eyebrow{
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom:4px;
+  display:block;
+}
+
+.panel-desc{ font-size:12.5px; color: var(--text-dim); margin-top:4px; max-width: 620px; line-height:1.5; }
+
+.panel-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+
+/* ---------- buttons ---------- */
+
+.btn{
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform .1s ease, border-color .15s ease, background .15s ease;
+  display:inline-flex; align-items:center; gap:7px;
+  white-space: nowrap;
+}
+.btn:hover{ background: var(--surface-3); border-color: var(--text-faint); }
+.btn:active{ transform: translateY(1px); }
+
+.btn-primary{
+  background: linear-gradient(155deg, var(--accent) 0%, var(--accent-line) 100%);
+  border-color: transparent;
+  color: #20140a;
+}
+.btn-primary:hover{ filter: brightness(1.08); background: linear-gradient(155deg, var(--accent) 0%, var(--accent-line) 100%); }
+
+.btn-ghost{ background: transparent; }
+.btn-danger{ color: var(--danger); }
+.btn-danger:hover{ background: var(--danger-soft); border-color: var(--danger); }
+.btn-sm{ padding: 5px 10px; font-size: 11.5px; }
+
+input[type="file"]{ display:none; }
+
+/* ---------- period picker (Kalkulator) ---------- */
+
+.period-picker{
+  display:flex; align-items:center; gap:10px;
+  background: var(--surface-2);
+  border:1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.period-picker .period-label{
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text-faint);
+  margin-right: 4px;
+}
+.period-picker select,
+.period-picker input[type="number"]{
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--surface-3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+.period-picker input[type="number"]{ width: 90px; }
+.period-picker select:focus,
+.period-picker input[type="number"]:focus{
+  outline: none;
+  border-color: var(--accent-line);
+}
+
+/* ---------- filter bar (Master Data) ---------- */
+
+.filter-bar{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  background: var(--surface-2);
+  border:1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.filter-bar select,
+.filter-bar input[type="text"]{
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  background: var(--surface-3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+.filter-bar input[type="text"]{ min-width: 160px; }
+.filter-bar select:focus,
+.filter-bar input[type="text"]:focus{ outline:none; border-color: var(--accent-line); }
+.filter-bar .filter-count{
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* ---------- tables ---------- */
+
+.table-wrap{
+  overflow: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  max-height: 480px;
+}
+
+table{
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+thead th{
+  position: sticky; top:0; z-index:2;
+  background: var(--surface-3);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-weight:500;
+  font-size: 10.5px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+tbody td{
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  min-width: 70px;
+}
+
+tbody td[data-field="deskripsi"]{ font-family: var(--font-body); min-width: 160px; }
+tbody td[data-field="kode"]{ font-family: var(--font-body); font-weight:600; }
+
+tbody tr:hover td{ background: rgba(255,255,255,0.015); }
+tbody tr:last-child td{ border-bottom: none; }
+
+td[contenteditable="true"]{ cursor: text; outline: none; }
+td[contenteditable="true"]:focus{
+  background: var(--accent-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+/* sel Rp/Kg otomatis — read-only, dihitung sistem (Rupiah ÷ Kg) */
+td.cell-computed{
+  cursor: default;
+  color: var(--text-dim);
+  font-style: italic;
+  background: rgba(255,255,255,0.015);
+}
+
+.col-actions{ width: 34px; text-align:center; }
+.row-del{
+  border:none; background:none; color: var(--text-faint);
+  cursor:pointer; font-size:14px; line-height:1;
+  padding: 2px 5px; border-radius:4px;
+}
+.row-del:hover{ color: var(--danger); background: var(--danger-soft); }
+
+/* source tags on result rows */
+.tag{
+  display:inline-flex; align-items:center; gap:5px;
+  font-family: var(--font-mono);
+  font-size: 10px; font-weight:600;
+  letter-spacing:.03em;
+  padding: 2px 7px;
+  border-radius: 20px;
+  text-transform: uppercase;
+}
+.tag-current{ background: var(--accent-soft); color: var(--accent); }
+.tag-master{ background: var(--slate-soft); color: var(--slate-tag); }
+.tag::before{ content:''; width:5px; height:5px; border-radius:50%; background: currentColor; }
+
+tr.row-current td{ border-left: 2px solid var(--accent-line); }
+tr.row-master td{ border-left: 2px solid var(--slate-tag); }
+tr.row-shortage td{ border-left: 2px solid var(--danger); background: var(--danger-soft); }
+
+/* baris duplikat kode+tanggal */
+tr.row-duplicate td{
+  border-left: 2px solid var(--danger);
+  background: var(--danger-soft) !important;
+}
+
+/* baris belum lengkap (sebagian kolom wajib masih kosong) */
+tr.row-incomplete td{
+  border-left: 2px solid var(--accent-line);
+  background: var(--accent-soft) !important;
+}
+
+/* baris Total di bagian bawah tabel */
+tfoot{ position: sticky; bottom: 0; z-index: 2; }
+tfoot .totals-row td{
+  background: var(--surface-3);
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text);
+  padding: 9px 10px;
+}
+tfoot .totals-row td:first-child{
+  color: var(--text-dim);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  letter-spacing: .06em;
+}
+
+/* ---------- misc ---------- */
+
+.hint{
+  font-size: 11.5px;
+  color: var(--text-faint);
+  display:flex; align-items:center; gap:6px;
+  margin-top:10px;
+}
+.hint svg{ flex-shrink:0; opacity:.7; }
+
+.stat-row{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+.stat-card{
+  background: var(--surface-2);
+  border:1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  min-width: 150px;
+}
+.stat-label{ font-family: var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color: var(--text-faint); }
+.stat-value{ font-family: var(--font-mono); font-size: 19px; font-weight:600; margin-top:4px; color: var(--text); }
+.stat-value.positive{ color: var(--positive); }
+.stat-value.danger{ color: var(--danger); }
+
+.toast{
+  position: fixed; bottom: 22px; right: 22px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 11px 16px;
+  border-radius: var(--radius);
+  font-size: 12.5px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  z-index: 999;
+  opacity:0; transform: translateY(8px);
+  transition: opacity .2s ease, transform .2s ease;
+  pointer-events:none;
+  max-width: 320px;
+}
+.toast.show{ opacity:1; transform: translateY(0); }
+.toast.err{ border-color: var(--danger); color: #ffb3b5; }
+.toast.ok{ border-color: var(--positive); color: #b7f0d3; }
+
+.empty-state{
+  padding: 26px 16px;
+  text-align:center;
+  color: var(--text-faint);
+  font-size:12.5px;
+}
+
+footer.hint{ justify-content:center; margin-top: 26px; }
+
+@media (max-width: 720px){
+  .shell{ padding: 18px 14px 60px; }
+  .topbar{ flex-direction:column; align-items:flex-start; }
+  .topbar-right{ width:100%; justify-content:space-between; }
+  .nav-tabs{ width:100%; }
+}
